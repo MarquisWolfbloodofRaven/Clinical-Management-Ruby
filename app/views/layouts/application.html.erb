@@ -23,6 +23,24 @@
   </head>
 
   <body>
-    <%= yield %>
+    <header style="padding: 1rem; border-bottom: 1px solid #eee; display:flex; justify-content:space-between; align-items:center;">
+      <div>
+        <a href="<%= root_path %>" style="font-weight:600; text-decoration:none;">Clinical Management</a>
+      </div>
+      <nav>
+        <% if user_signed_in? %>
+          <span style="margin-right:1rem;">Olá, <%= current_user.name || current_user.email %></span>
+          <%# Use button_to as a safe fallback for sign out (sends DELETE) %>
+          <%= button_to 'Logout', destroy_user_session_path, method: :delete, form: { style: 'display:inline' }, class: 'btn-logout' %>
+        <% else %>
+          <%= link_to 'Entrar', new_user_session_path, style: 'margin-right:1rem;' %>
+          <%= link_to 'Registrar', new_user_registration_path %>
+        <% end %>
+      </nav>
+    </header>
+
+    <main style="padding: 1rem;">
+      <%= yield %>
+    </main>
   </body>
 </html>
