@@ -60,11 +60,11 @@ class PatientsController < ApplicationController
   private
     # Use callbacks to share common setup or constraints between actions.
     def set_patient
-      @patient = Patient.find(params.expect(:id))
+      @patient = Patient.find(params[:id])
     end
 
     # Only allow a list of trusted parameters through.
     def patient_params
-      params.expect(patient: [ :name, :birth_date, :email, :phone, :address, :emergency_contact, :medical_notes ])
+      params.require(:patient).permit(:name, :birth_date, :email, :phone, :address, :emergency_contact, :medical_notes)
     end
 end
