@@ -1,0 +1,37 @@
+<div class="row justify-content-center">
+  <div class="col-md-6 col-lg-5">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h3 class="card-title text-center mb-4">Sign up</h3>
+
+        <%= simple_form_for(resource, as: resource_name, url: registration_path(resource_name)) do |f| %>
+          <%= f.error_notification %>
+
+          <div class="mb-3">
+            <%= f.input :name, required: true, input_html: { autocomplete: "name" } %>
+          </div>
+
+          <div class="mb-3">
+            <%= f.input :email, required: true, autofocus: true, input_html: { autocomplete: "email" } %>
+          </div>
+
+          <div class="mb-3">
+            <%= f.input :password, required: true, hint: ("#{@minimum_password_length} characters minimum" if @minimum_password_length), input_html: { autocomplete: "new-password" } %>
+          </div>
+
+          <div class="mb-3">
+            <%= f.input :password_confirmation, required: true, input_html: { autocomplete: "new-password" } %>
+          </div>
+
+          <div class="d-grid">
+            <%= f.button :submit, "Sign up", class: 'btn btn-primary' %>
+          </div>
+        <% end %>
+
+        <div class="mt-3 text-center">
+          <%= render "devise/shared/links" %>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

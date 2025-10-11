@@ -59,6 +59,10 @@ group :development, :test do
   gem 'pry-rails', '~> 0.3.9'
   gem 'better_errors', '~> 2.9'
   gem 'binding_of_caller', '~> 1.0'
+  gem 'rspec-rails', '~> 6.0'
+  gem 'factory_bot_rails', '~> 6.2'
+  #gem 'faker', '~> 3.2'
+  gem 'shoulda-matchers', '~> 5.3'
 end
 
 group :development do
@@ -70,5 +74,6 @@ group :test do
   # Use system testing [https://guides.rubyonrails.org/testing.html#system-testing]
   gem "capybara"
   gem "selenium-webdriver"
-  gem 'rspec-rails', '~> 6.0'
+  gem 'webdrivers', '~> 5.3'
+  gem 'database_cleaner-active_record', '~> 2.1'
 end
