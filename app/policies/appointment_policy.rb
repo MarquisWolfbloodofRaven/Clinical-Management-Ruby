@@ -46,7 +46,13 @@ class AppointmentPolicy
       if user.admin?
         scope.all
       elsif user.doctor?
-        scope.where(doctor_id: user.doctor.id)
+        # If the user has role :doctor but no associated Doctor record yet,
+        # avoid calling `id` on nil. When doctor record exists, return their appointments.
+        if user.doctor.present?
+          scope.where(doctor_id: user.doctor.id)
+        else
+          scope.none
+        end
       else
         scope.none
       end

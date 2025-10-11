@@ -52,7 +52,14 @@ class PatientPolicy
       if user.admin?
         scope.all
       elsif user.doctor?
-        scope.joins(:appointments).where(appointments: { doctor_id: user.doctor.id }).distinct
+        # If the user has role :doctor but no associated Doctor record yet,
+        # return none to avoid calling `id` on nil. When doctor record exists,
+        # return patients related to that doctor via appointments.
+        if user.doctor.present?
+          scope.joins(:appointments).where(appointments: { doctor_id: user.doctor.id }).distinct
+        else
+          scope.none
+        end
       else
         scope.none
       end
