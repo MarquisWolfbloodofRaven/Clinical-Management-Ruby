@@ -1,70 +1,59 @@
 class PatientsController < ApplicationController
-  before_action :set_patient, only: %i[ show edit update destroy ]
+  before_action :set_patient, only: [:show, :edit, :update, :destroy]
 
-  # GET /patients or /patients.json
   def index
-    @patients = Patient.all
+    @patients = policy_scope(Patient).includes(:appointments).order(:name)
+    authorize Patient
   end
 
-  # GET /patients/1 or /patients/1.json
   def show
+    authorize @patient
   end
 
-  # GET /patients/new
   def new
     @patient = Patient.new
+    authorize @patient
   end
 
-  # GET /patients/1/edit
   def edit
+    authorize @patient
   end
 
-  # POST /patients or /patients.json
   def create
     @patient = Patient.new(patient_params)
+    # If the current user is a patient, associate the created patient record with them.
+    @patient.user = current_user if current_user&.patient?
+    authorize @patient
 
-    respond_to do |format|
-      if @patient.save
-        format.html { redirect_to @patient, notice: "Patient was successfully created." }
-        format.json { render :show, status: :created, location: @patient }
-      else
-        format.html { render :new, status: :unprocessable_entity }
-        format.json { render json: @patient.errors, status: :unprocessable_entity }
-      end
+    if @patient.save
+      redirect_to @patient, notice: 'Paciente criado com sucesso.'
+    else
+      render :new
     end
   end
 
-  # PATCH/PUT /patients/1 or /patients/1.json
   def update
-    respond_to do |format|
-      if @patient.update(patient_params)
-        format.html { redirect_to @patient, notice: "Patient was successfully updated.", status: :see_other }
-        format.json { render :show, status: :ok, location: @patient }
-      else
-        format.html { render :edit, status: :unprocessable_entity }
-        format.json { render json: @patient.errors, status: :unprocessable_entity }
-      end
+    authorize @patient
+    if @patient.update(patient_params)
+      redirect_to @patient, notice: 'Paciente atualizado com sucesso.'
+    else
+      render :edit
     end
   end
 
-  # DELETE /patients/1 or /patients/1.json
   def destroy
-    @patient.destroy!
-
-    respond_to do |format|
-      format.html { redirect_to patients_path, notice: "Patient was successfully destroyed.", status: :see_other }
-      format.json { head :no_content }
-    end
+    authorize @patient
+    @patient.destroy
+    redirect_to patients_url, notice: 'Paciente excluído com sucesso.'
   end
 
   private
-    # Use callbacks to share common setup or constraints between actions.
-    def set_patient
-      @patient = Patient.find(params[:id])
-    end
 
-    # Only allow a list of trusted parameters through.
-    def patient_params
-      params.require(:patient).permit(:name, :birth_date, :email, :phone, :address, :emergency_contact, :medical_notes)
-    end
+  def set_patient
+    @patient = Patient.find(params[:id])
+  end
+
+  def patient_params
+    params.require(:patient).permit(:name, :birth_date, :email, :phone, :address, :emergency_contact, :medical_notes)
+  end
 end

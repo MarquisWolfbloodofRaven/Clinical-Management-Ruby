@@ -1,70 +1,64 @@
 class AppointmentsController < ApplicationController
-  before_action :set_appointment, only: %i[ show edit update destroy ]
+  before_action :set_appointment, only: [:show, :edit, :update, :destroy]
 
-  # GET /appointments or /appointments.json
   def index
-    @appointments = Appointment.all
+    @appointments = policy_scope(Appointment)
+                    .includes(:patient, :doctor)
+                    .order(appointment_date: :desc)
+    authorize Appointment
   end
 
-  # GET /appointments/1 or /appointments/1.json
   def show
+    authorize @appointment
   end
 
-  # GET /appointments/new
   def new
     @appointment = Appointment.new
+    authorize @appointment
+    
+    # Se for médico, só pode criar consultas para ele mesmo
+    if current_user.doctor?
+      @appointment.doctor = current_user.doctor
+    end
   end
 
-  # GET /appointments/1/edit
   def edit
+    authorize @appointment
   end
 
-  # POST /appointments or /appointments.json
   def create
     @appointment = Appointment.new(appointment_params)
+    authorize @appointment
 
-    respond_to do |format|
-      if @appointment.save
-        format.html { redirect_to @appointment, notice: "Appointment was successfully created." }
-        format.json { render :show, status: :created, location: @appointment }
-      else
-        format.html { render :new, status: :unprocessable_entity }
-        format.json { render json: @appointment.errors, status: :unprocessable_entity }
-      end
+    if @appointment.save
+      redirect_to @appointment, notice: 'Consulta agendada com sucesso.'
+    else
+      render :new
     end
   end
 
-  # PATCH/PUT /appointments/1 or /appointments/1.json
   def update
-    respond_to do |format|
-      if @appointment.update(appointment_params)
-        format.html { redirect_to @appointment, notice: "Appointment was successfully updated.", status: :see_other }
-        format.json { render :show, status: :ok, location: @appointment }
-      else
-        format.html { render :edit, status: :unprocessable_entity }
-        format.json { render json: @appointment.errors, status: :unprocessable_entity }
-      end
+    authorize @appointment
+    if @appointment.update(appointment_params)
+      redirect_to @appointment, notice: 'Consulta atualizada com sucesso.'
+    else
+      render :edit
     end
   end
 
-  # DELETE /appointments/1 or /appointments/1.json
   def destroy
-    @appointment.destroy!
-
-    respond_to do |format|
-      format.html { redirect_to appointments_path, notice: "Appointment was successfully destroyed.", status: :see_other }
-      format.json { head :no_content }
-    end
+    authorize @appointment
+    @appointment.destroy
+    redirect_to appointments_url, notice: 'Consulta excluída com sucesso.'
   end
 
   private
-    # Use callbacks to share common setup or constraints between actions.
-    def set_appointment
-      @appointment = Appointment.find(params.expect(:id))
-    end
 
-    # Only allow a list of trusted parameters through.
-    def appointment_params
-      params.expect(appointment: [ :patient_id, :doctor_id, :appointment_date, :status, :notes ])
-    end
+  def set_appointment
+    @appointment = Appointment.find(params[:id])
+  end
+
+  def appointment_params
+    params.require(:appointment).permit(:patient_id, :doctor_id, :appointment_date, :status, :notes)
+  end
 end

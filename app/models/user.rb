@@ -22,6 +22,25 @@ class User < ApplicationRecord
     validates :role, inclusion: { in: ROLES.values }, allow_nil: true
 
   after_initialize :set_default_role, if: -> { new_record? }
+  # Helper method para acessar o doctor associado
+  # Retorna o doctor associado ou instancia um novo (não salvo) se inexistir.
+  # Uso: current_user.doctor_profile
+  def doctor_profile
+    doctor || build_doctor
+  end
+
+  # Convenience predicate helpers for role checks used in controllers/views
+  def admin?
+    role == ROLES[:admin]
+  end
+
+  def doctor?
+    role == ROLES[:doctor]
+  end
+
+  def patient?
+    role == ROLES[:patient]
+  end
 
   private
 

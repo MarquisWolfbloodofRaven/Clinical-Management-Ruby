@@ -1,0 +1,154 @@
+<div class="container mt-4">
+  <% if current_user.admin? %>
+    <!-- DASHBOARD ADMIN -->
+    <h1 class="mb-4">Dashboard Administrativo</h1>
+    
+    <div class="row mb-4">
+      <div class="col-md-4">
+        <div class="card text-white bg-primary">
+          <div class="card-body">
+            <h5 class="card-title">Pacientes</h5>
+            <h2 class="card-text"><%= @patients_count %></h2>
+            <%= link_to 'Ver Todos', patients_path, class: 'text-white' %>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card text-white bg-success">
+          <div class="card-body">
+            <h5 class="card-title">Médicos</h5>
+            <h2 class="card-text"><%= @doctors_count %></h2>
+            <%= link_to 'Ver Todos', doctors_path, class: 'text-white' %>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card text-white bg-info">
+          <div class="card-body">
+            <h5 class="card-title">Consultas</h5>
+            <h2 class="card-text"><%= @appointments_count %></h2>
+            <%= link_to 'Ver Todas', appointments_path, class: 'text-white' %>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h5>Consultas Recentes</h5>
+      </div>
+      <div class="card-body">
+        <% if @recent_appointments.any? %>
+          <div class="table-responsive">
+            <table class="table table-striped">
+              <thead>
+                <tr>
+                  <th>Paciente</th>
+                  <th>Médico</th>
+                  <th>Data</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% @recent_appointments.each do |appointment| %>
+                  <tr>
+                    <td><%= appointment.patient.name %></td>
+                    <td><%= appointment.doctor.name %></td>
+                    <td><%= l(appointment.appointment_date, format: :long) %></td>
+                    <td>
+                      <span class="badge bg-<%= status_badge_color(appointment.status) %>">
+                        <%= appointment.status %>
+                      </span>
+                    </td>
+                  </tr>
+                <% end %>
+              </tbody>
+            </table>
+          </div>
+        <% else %>
+          <p class="text-muted">Nenhuma consulta recente.</p>
+        <% end %>
+      </div>
+    </div>
+
+  <% elsif current_user.doctor? %>
+    <!-- DASHBOARD MÉDICO -->
+    <h1 class="mb-4">Dashboard - Dr(a). <%= current_user.name %></h1>
+
+    <% unless @doctor.persisted? %>
+      <div class="alert alert-warning" role="alert">
+        <h5 class="alert-heading">Perfil de médico incompleto</h5>
+        <p>Você ainda não completou o seu perfil de médico. Para gerenciar consultas e pacientes, por favor crie ou edite seu perfil.</p>
+        <hr>
+        <p class="mb-0">
+          <%= link_to 'Criar Perfil de Médico', new_doctor_path, class: 'btn btn-sm btn-primary me-2' %>
+          <%# If the doctor object has an id, show edit link instead %>
+          <% if @doctor.persisted? %>
+            <%= link_to 'Editar Perfil', edit_doctor_path(@doctor), class: 'btn btn-sm btn-outline-secondary' %>
+          <% end %>
+        </p>
+      </div>
+    <% end %>
+    
+    <div class="row mb-4">
+      <div class="col-md-6">
+        <div class="card text-white bg-primary">
+          <div class="card-body">
+            <h5 class="card-title">Meus Pacientes</h5>
+            <h2 class="card-text"><%= @patients_count %></h2>
+            <%= link_to 'Ver Meus Pacientes', patients_path, class: 'text-white' %>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card text-white bg-success">
+          <div class="card-body">
+            <h5 class="card-title">Minhas Consultas</h5>
+            <h2 class="card-text"><%= @appointments_count %></h2>
+            <%= link_to 'Ver Minhas Consultas', appointments_path, class: 'text-white' %>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h5>Consultas de Hoje</h5>
+      </div>
+      <div class="card-body">
+        <% if @today_appointments.any? %>
+          <div class="table-responsive">
+            <table class="table table-striped">
+              <thead>
+                <tr>
+                  <th>Paciente</th>
+                  <th>Horário</th>
+                  <th>Status</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% @today_appointments.each do |appointment| %>
+                  <tr>
+                    <td><%= appointment.patient.name %></td>
+                    <td><%= l(appointment.appointment_date, format: :time) %></td>
+                    <td>
+                      <span class="badge bg-<%= status_badge_color(appointment.status) %>">
+                        <%= appointment.status %>
+                      </span>
+                    </td>
+                    <td>
+                      <%= link_to 'Ver', appointment, class: 'btn btn-sm btn-outline-primary' %>
+                    </td>
+                  </tr>
+                <% end %>
+              </tbody>
+            </table>
+          </div>
+        <% else %>
+          <p class="text-muted">Nenhuma consulta agendada para hoje.</p>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+</div>
