@@ -21,7 +21,7 @@ gem "jbuilder"
 gem 'devise', '~> 4.9'  # Autenticação
 gem 'pundit', '~> 2.3'  # Autorização
 gem 'bootstrap', '~> 5.3'
-gem 'simple_form', '~> 5.2'
+gem 'simple_form', '~> 5.4'
 gem 'faker', '~> 3.2'   # Dados fake para desenvolvimento
 # Use Active Model has_secure_password [https://guides.rubyonrails.org/active_model_basics.html#securepassword]
 # gem "bcrypt", "~> 3.1.7"
